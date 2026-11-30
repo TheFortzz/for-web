@@ -7,6 +7,7 @@ import {
   Switch,
   createMemo,
   createSignal,
+  onMount,
 } from "solid-js";
 import { Portal } from "solid-js/web";
 
@@ -37,6 +38,7 @@ import { Tooltip } from "@revolt/ui/components/floating";
 
 import { UserMenu } from "./UserMenu";
 import { RailEntry, createRailDrag } from "./railDrag";
+import { type Game, listGames } from "../../../fortz/api";
 
 interface Props {
   /**
@@ -92,6 +94,11 @@ export const ServerList = (props: Props) => {
   const { openModal } = useModals();
   const { t } = useLingui();
   const instance = useInstance();
+
+  const [games, setGames] = createSignal<Game[]>([]);
+  onMount(() => {
+    listGames().then(setGames);
+  });
 
   const navigateServer = (byOffset: number) => {
     const serverId = props.selectedServer();
@@ -361,6 +368,25 @@ export const ServerList = (props: Props) => {
           </a>
         </Show>
         <LineDivider />
+        <Tooltip placement="right" content="thefortz">
+          <a class={entryContainer()} href="/thefortz">
+            <Avatar size={42} fallback="T" shape="circle" />
+          </a>
+        </Tooltip>
+        <For each={games()}>
+          {(game) => (
+            <Tooltip placement="right" content={game.title}>
+              <a class={entryContainer()} href={`/game/${game.id}`}>
+                <Avatar
+                  size={42}
+                  src={game.thumbnailUrl || undefined}
+                  fallback={game.title}
+                  shape="circle"
+                />
+              </a>
+            </Tooltip>
+          )}
+        </For>
         <div ref={rail}>
           <For each={props.orderedEntries}>
             {(entry) => (
@@ -438,14 +464,6 @@ export const ServerList = (props: Props) => {
             </Portal>
           )}
         </Show>
-        <Tooltip placement="right" content={"Create or join a server"}>
-          <a
-            class={entryContainer()}
-            onClick={() => props.onCreateOrJoinServer()}
-          >
-            <Avatar size={42} fallback={<Symbol>add</Symbol>} shape="circle" />
-          </a>
-        </Tooltip>
         <Show when={instance.isStoat}>
           <Tooltip placement="right" content={"Find new servers to join"}>
             <a

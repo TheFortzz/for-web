@@ -47,6 +47,7 @@ import { DevelopmentPage } from "./interface/Development";
 import { Discover } from "./interface/Discover";
 import { Friends } from "./interface/Friends";
 import { HomePage } from "./interface/Home";
+import { GamePage, ThefortzPage } from "./fortz/pages";
 import { ServerHome } from "./interface/ServerHome";
 import { ChannelPage } from "./interface/channels/ChannelPage";
 import "./serviceWorkerInterface";
@@ -170,6 +171,8 @@ const routes = () => (
       <Route path="/pwa" component={PWARedirect} />
       <Route path="/dev" component={DevelopmentPage} />
       <Route path="/discover/*" component={Discover} />
+      <Route path="/thefortz" component={ThefortzPage} />
+      <Route path="/game/:id" component={GamePage} />
       <Route path="/settings" component={SettingsRedirect} />
       <Route path="/invite/:code" component={InviteRedirect} />
       <Route path="/bot/:code" component={BotRedirect} />
