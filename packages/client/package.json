@@ -140,6 +140,7 @@
     "shiki": "^1.29.2",
     "solid-dnd-directive": "^0.2.0",
     "solid-floating-ui": "^0.3.1",
+    "appwrite": "^26.2.0",
     "solid-forms": "^0.5.2",
     "solid-hcaptcha": "^0.4.0",
     "solid-icons": "^1.1.0",

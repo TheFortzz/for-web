@@ -41,6 +41,7 @@ import "@revolt/ui/styles";
 
 import { AndroidNag } from "./AndroidNag";
 import AuthPage from "./Auth";
+import FortzLobby from "./fortz/FortzLobby";
 import Interface from "./Interface";
 import "./index.css";
 import { DevelopmentPage } from "./interface/Development";
@@ -209,15 +210,7 @@ if (!escapeSelfEmbed())
       <DeviceContext>
         <I18nProvider>
           <SnackbarProvider controller={snackbarCtrl}>
-            <Router>
-              <Route path="/i/:host" component={InstanceContext}>
-                {routes()}
-              </Route>
-              <Route path="/" component={InstanceContext}>
-                {routes()}
-              </Route>
-            </Router>
-            {/* <ReportBug /> */}
+            <FortzLobby />
           </SnackbarProvider>
         </I18nProvider>
       </DeviceContext>
