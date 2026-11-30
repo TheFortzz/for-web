@@ -1,1 +1,12 @@
 @layer reset, base, tokens, recipes, utilities;
+
+/* THEFORTZ: match the games/play tab background (#0f172a = hsl(222 47% 11%)) */
+:root {
+  --md-sys-color-surface: #0f172a !important;
+  --md-sys-color-surface-container: #0f172a !important;
+  --md-sys-color-surface-container-high: #0f172a !important;
+  --md-sys-color-surface-container-highest: #16233f !important;
+}
+body {
+  background: #0f172a !important;
+}
