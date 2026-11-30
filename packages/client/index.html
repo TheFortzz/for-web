@@ -6,17 +6,49 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1, user-scalable=no, interactive-widget=resizes-content, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#191919">
-  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0b0b12">
+  <meta name="theme-color" content="#0b0b12" media="(prefers-color-scheme: dark)">
   <meta http-equiv="cache-control" content="no-cache">
   <link rel="shortcut icon" type="image/png" href="./public/assets/web/icon.ico">
-  <title>Stoat</title>
+  <title>THEFORTZ LOBBY</title>
+  <style>
+    /* THEFORTZ palette tint (non-invasive base override) */
+    :root {
+      --fortz-bg: #0b0b12;
+      --fortz-sidebar: #141223;
+      --fortz-chat: #19162c;
+      --fortz-accent: #3b82f6;
+      --fortz-accent-2: #8b5cf6;
+    }
+    html, body { background: var(--fortz-bg) !important; }
+  </style>
 </head>
 
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
   <div id="root"></div>
   <div id="floating"></div>
+  <script>
+    // THEFORTZ auth bridge: receives the parent thefortz.me session via postMessage.
+    (function () {
+      function applyAuth(d) {
+        if (!d || d.type !== "thefortz-auth") return;
+        try {
+          localStorage.setItem("thefortz_session", JSON.stringify({
+            userId: d.userId || null,
+            username: d.username || null,
+            avatar: d.avatar || null,
+            session: d.session || null,
+            loggedIn: !!d.loggedIn,
+          }));
+        } catch (e) {}
+        window.dispatchEvent(new CustomEvent("thefortz-auth", { detail: d }));
+      }
+      window.addEventListener("message", function (e) { applyAuth(e.data); });
+      // Ask the parent for the session in case we loaded before it posted.
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "thefortz-request-auth" }, "*"); } catch (e) {}
+    })();
+  </script>
   <script src="/src/index.tsx" type="module"></script>
 </body>
 
