@@ -37,7 +37,6 @@ import { Tooltip } from "@revolt/ui/components/floating";
 
 import { UserMenu } from "./UserMenu";
 import { RailEntry, createRailDrag } from "./railDrag";
-import { findOrCreateServer } from "../../../fortz/stoat";
 
 interface Props {
   /**
@@ -93,15 +92,6 @@ export const ServerList = (props: Props) => {
   const { openModal } = useModals();
   const { t } = useLingui();
   const instance = useInstance();
-
-  async function openThefortz() {
-    try {
-      const server = await findOrCreateServer(client(), "thefortz", "thefortz");
-      navigate(`/server/${server.id}`);
-    } catch {
-      /* ignore */
-    }
-  }
 
   const navigateServer = (byOffset: number) => {
     const serverId = props.selectedServer();
@@ -371,11 +361,6 @@ export const ServerList = (props: Props) => {
           </a>
         </Show>
         <LineDivider />
-        <Tooltip placement="right" content="thefortz">
-          <a class={entryContainer()} onClick={() => void openThefortz()}>
-            <Avatar size={42} fallback="T" shape="circle" interactive />
-          </a>
-        </Tooltip>
         <div ref={rail}>
           <For each={props.orderedEntries}>
             {(entry) => (
@@ -453,6 +438,14 @@ export const ServerList = (props: Props) => {
             </Portal>
           )}
         </Show>
+        <Tooltip placement="right" content={"Create or join a server"}>
+          <a
+            class={entryContainer()}
+            onClick={() => props.onCreateOrJoinServer()}
+          >
+            <Avatar size={42} fallback={<Symbol>add</Symbol>} shape="circle" />
+          </a>
+        </Tooltip>
         <Show when={instance.isStoat}>
           <Tooltip placement="right" content={"Find new servers to join"}>
             <a

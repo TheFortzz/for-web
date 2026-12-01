@@ -1,9 +1,8 @@
 /**
  * THEFORTZ LOBBY — Appwrite data layer (REST via fetch, no SDK).
- * Channels + messages are stored in the existing Community Hub collections:
- *   community_messages  — messages keyed by roomId (channel id)
+ * Channels + messages in community_messages (roomId = channel id).
+ * Games metadata from the games collection (Active Game card).
  * Auth: thefortz.me session token (via postMessage) -> X-Appwrite-Session.
- * Logged out => public reads only (guest read-only).
  */
 const ENDPOINT =
   (import.meta.env.VITE_APPWRITE_ENDPOINT as string | undefined) ||
@@ -16,6 +15,12 @@ const DATABASE_ID =
 const MESSAGES_COL =
   (import.meta.env.VITE_APPWRITE_COMMUNITY_MESSAGES_COLLECTION_ID as string | undefined) ||
   "community_messages";
+const GAMES_COL =
+  (import.meta.env.VITE_APPWRITE_GAMES_COLLECTION_ID as string | undefined) || "games";
+const GAMES_BUCKET =
+  (import.meta.env.VITE_APPWRITE_GAMES_BUCKET_ID as string | undefined) ||
+  (import.meta.env.VITE_APPWRITE_BUCKET_ID as string | undefined) ||
+  "games";
 
 export const CHANNELS = [
   { id: "global", name: "general" },
@@ -59,6 +64,8 @@ export type Message = {
   $createdAt: string;
 };
 
+export type Game = { id: string; title: string; creator: string; thumbnailUrl: string };
+
 type Doc = Record<string, unknown> & { $id: string; $createdAt?: string };
 
 function mapMessage(doc: Doc): Message {
@@ -71,6 +78,11 @@ function mapMessage(doc: Doc): Message {
     text: String(doc.text ?? ""),
     $createdAt: String(doc.$createdAt ?? ""),
   };
+}
+
+function fileUrl(fileId: string): string {
+  if (!fileId) return "";
+  return `${ENDPOINT}/storage/buckets/${GAMES_BUCKET}/files/${fileId}/view?project=${PROJECT_ID}`;
 }
 
 export async function listMessages(roomId: string, limit = 80): Promise<Message[]> {
@@ -104,10 +116,7 @@ export async function sendMessage(input: {
   avatarUrl?: string;
   text: string;
 }): Promise<{ ok: boolean; message?: Message; error?: string }> {
-  const clean = input.text
-    .replace(PROFANITY, "#".repeat(4))
-    .slice(0, 1000)
-    .trim();
+  const clean = input.text.replace(PROFANITY, "#".repeat(4)).slice(0, 1000).trim();
   if (!clean) return { ok: false, error: "That message isn't allowed." };
   if (!sessionToken) return { ok: false, error: "Not signed in." };
   try {
@@ -162,10 +171,7 @@ export function subscribeRoom(roomId: string, cb: (m: Message) => void): () => v
     ws = new WebSocket(url);
     ws.onmessage = (ev) => {
       try {
-        const data = JSON.parse(ev.data as string) as {
-          events?: string[];
-          payload?: Doc;
-        };
+        const data = JSON.parse(ev.data as string) as { events?: string[]; payload?: Doc };
         if (!data.events?.some((e) => e.endsWith(".create"))) return;
         if (data.payload) emit(mapMessage(data.payload));
       } catch {
@@ -186,4 +192,30 @@ export function subscribeRoom(roomId: string, cb: (m: Message) => void): () => v
       /* noop */
     }
   };
+}
+
+/** Published, live games for the Active Game card. */
+export async function listGames(limit = 10): Promise<Game[]> {
+  try {
+    const q = encodeURIComponent(
+      JSON.stringify([
+        { method: "equal", attribute: "status", values: ["live"] },
+        { method: "limit", value: limit },
+      ] satisfies Query[]),
+    );
+    const res = await fetch(
+      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${GAMES_COL}/documents?queries=${q}`,
+      { headers: headers() },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { documents?: Doc[] };
+    return (json.documents || []).map((doc) => ({
+      id: String(doc.$id ?? ""),
+      title: String(doc.title ?? "Untitled"),
+      creator: String(doc.creator ?? ""),
+      thumbnailUrl: fileUrl(String(doc.thumbnailFileId ?? doc.thumbnail ?? "")),
+    }));
+  } catch {
+    return [];
+  }
 }

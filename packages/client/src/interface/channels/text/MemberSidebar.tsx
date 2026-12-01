@@ -10,6 +10,7 @@ import { useClient } from "@revolt/client";
 import { createIsTimedOut } from "@revolt/common/lib/createIsTimedOut";
 import { TextWithEmoji } from "@revolt/markdown";
 import { userInformation } from "@revolt/markdown/users";
+import { ActiveGameCard } from "../../../fortz/ActiveGameCard";
 import {
   Avatar,
   Deferred,
@@ -177,6 +178,7 @@ export function ServerMemberSidebar(props: Props) {
 
   return (
     <Container>
+      <ActiveGameCard />
       <Show when={!props.isLargeServer}>
         <MemberTitle bottomMargin="yes">
           <Row align>

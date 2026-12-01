@@ -1,13 +1,13 @@
 @layer reset, base, tokens, recipes, utilities;
 
-/* THEFORTZ: force dark purple mode by default */
+/* THEFORTZ: force dark purple mode by default (#0b0b12 / #141223 / #19162c) */
 :root {
   color-scheme: dark;
-  --md-sys-color-surface: #0b0614 !important;
-  --md-sys-color-surface-container: #140a26 !important;
-  --md-sys-color-surface-container-high: #140a26 !important;
-  --md-sys-color-surface-container-highest: #1e1136 !important;
+  --md-sys-color-surface: #0b0b12 !important;
+  --md-sys-color-surface-container: #141223 !important;
+  --md-sys-color-surface-container-high: #141223 !important;
+  --md-sys-color-surface-container-highest: #19162c !important;
 }
 body {
-  background: #0b0614 !important;
+  background: #0b0b12 !important;
 }

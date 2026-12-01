@@ -41,8 +41,6 @@ import "@revolt/ui/styles";
 
 import { AndroidNag } from "./AndroidNag";
 import AuthPage from "./Auth";
-import { AutoAuthGate } from "./fortz/autoauth";
-import Lobby from "./fortz/Lobby";
 import Interface from "./Interface";
 import "./index.css";
 import { DevelopmentPage } from "./interface/Development";
@@ -61,6 +59,11 @@ attachDevtoolsOverlay();
 function PWARedirect() {
   const state = useState();
   return <Navigate href={state.layout.getLastActivePath()} />;
+}
+
+/** THEFORTZ: boot straight into the thefortz server's #general channel. */
+function OpenGeneral() {
+  return <Navigate href="/server/thefortz/channel/global" />;
 }
 
 /**
@@ -139,7 +142,7 @@ function MountContext(props: { children?: JSX.Element }) {
               <VoiceContext>
                 <QueryClientProvider client={client}>
                   <QueryCacheReset client={client} />
-                  <AutoAuthGate>{props.children}</AutoAuthGate>
+                  {props.children}
                   <ModalRenderer />
                   <FloatingManager />
                   <AndroidNag />
@@ -181,7 +184,7 @@ const routes = () => (
         <Route path="/*" component={ServerHome} />
       </Route>
       <Route path="/channel/:channel/*" component={ChannelPage} />
-      <Route path="/*" component={HomePage} />
+      <Route path="/*" component={OpenGeneral} />
     </Route>
   </Route>
 );
@@ -205,8 +208,45 @@ function escapeSelfEmbed() {
   return true;
 }
 
+// THEFORTZ: seed a cached session so the Stoat controller boots logged-in.
+try {
+  if (!localStorage.getItem("auth")) {
+    localStorage.setItem(
+      "auth",
+      JSON.stringify({
+        session: {
+          _id: "thefortz",
+          token: "thefortz",
+          userId: "thefortz",
+          valid: true,
+          cachedName: "thefortz",
+        },
+        saved: [],
+      }),
+    );
+  }
+} catch {
+  /* ignore */
+}
+
 if (!escapeSelfEmbed())
   render(
-    () => <Lobby />,
+    () => (
+      <DeviceContext>
+        <I18nProvider>
+          <SnackbarProvider controller={snackbarCtrl}>
+            <Router>
+              <Route path="/i/:host" component={InstanceContext}>
+                {routes()}
+              </Route>
+              <Route path="/" component={InstanceContext}>
+                {routes()}
+              </Route>
+            </Router>
+            {/* <ReportBug /> */}
+          </SnackbarProvider>
+        </I18nProvider>
+      </DeviceContext>
+    ),
     document.getElementById("root") as HTMLElement,
   );

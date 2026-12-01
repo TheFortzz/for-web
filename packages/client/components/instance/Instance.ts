@@ -6,6 +6,7 @@ import { AppConfig, STOAT_HOST } from "@revolt/common/lib/env";
 import { Client, UserLimits } from "stoat.js";
 
 import { DefaultHost } from ".";
+import { newFakeClient } from "../../src/fortz/fakeclient";
 
 const R_RelPath = /^\/i\/[^/]+/;
 
@@ -114,13 +115,9 @@ export default class Instance {
   }
 }
 
-export function _newClient(apiUrl: string) {
-  const cli = new Client({
-    baseURL: apiUrl,
-    autoReconnect: false,
-    syncUnreads: true,
-    debug: import.meta.env.DEV,
-  });
+export function _newClient(_apiUrl: string) {
+  // THEFORTZ: use the Appwrite-backed fake client (no external Stoat server).
+  const cli = newFakeClient() as unknown as Client;
 
   //Init client with env overrides
   cli.initConfig((config) => {
