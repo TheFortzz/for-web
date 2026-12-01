@@ -1,12 +1,13 @@
 @layer reset, base, tokens, recipes, utilities;
 
-/* THEFORTZ: match the games/play tab background (#0f172a = hsl(222 47% 11%)) */
+/* THEFORTZ: force dark purple mode by default */
 :root {
-  --md-sys-color-surface: #0f172a !important;
-  --md-sys-color-surface-container: #0f172a !important;
-  --md-sys-color-surface-container-high: #0f172a !important;
-  --md-sys-color-surface-container-highest: #16233f !important;
+  color-scheme: dark;
+  --md-sys-color-surface: #0b0614 !important;
+  --md-sys-color-surface-container: #140a26 !important;
+  --md-sys-color-surface-container-high: #140a26 !important;
+  --md-sys-color-surface-container-highest: #1e1136 !important;
 }
 body {
-  background: #0f172a !important;
+  background: #0b0614 !important;
 }

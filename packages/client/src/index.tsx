@@ -42,6 +42,7 @@ import "@revolt/ui/styles";
 import { AndroidNag } from "./AndroidNag";
 import AuthPage from "./Auth";
 import { AutoAuthGate } from "./fortz/autoauth";
+import Lobby from "./fortz/Lobby";
 import Interface from "./Interface";
 import "./index.css";
 import { DevelopmentPage } from "./interface/Development";
@@ -206,22 +207,6 @@ function escapeSelfEmbed() {
 
 if (!escapeSelfEmbed())
   render(
-    () => (
-      <DeviceContext>
-        <I18nProvider>
-          <SnackbarProvider controller={snackbarCtrl}>
-            <Router>
-              <Route path="/i/:host" component={InstanceContext}>
-                {routes()}
-              </Route>
-              <Route path="/" component={InstanceContext}>
-                {routes()}
-              </Route>
-            </Router>
-            {/* <ReportBug /> */}
-          </SnackbarProvider>
-        </I18nProvider>
-      </DeviceContext>
-    ),
+    () => <Lobby />,
     document.getElementById("root") as HTMLElement,
   );

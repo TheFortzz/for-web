@@ -1,0 +1,189 @@
+/**
+ * THEFORTZ LOBBY — Appwrite data layer (REST via fetch, no SDK).
+ * Channels + messages are stored in the existing Community Hub collections:
+ *   community_messages  — messages keyed by roomId (channel id)
+ * Auth: thefortz.me session token (via postMessage) -> X-Appwrite-Session.
+ * Logged out => public reads only (guest read-only).
+ */
+const ENDPOINT =
+  (import.meta.env.VITE_APPWRITE_ENDPOINT as string | undefined) ||
+  "https://fra.cloud.appwrite.io/v1";
+const PROJECT_ID =
+  (import.meta.env.VITE_APPWRITE_PROJECT_ID as string | undefined) ||
+  "6a83071d00217ab38269";
+const DATABASE_ID =
+  (import.meta.env.VITE_APPWRITE_DATABASE_ID as string | undefined) || "fortz_db";
+const MESSAGES_COL =
+  (import.meta.env.VITE_APPWRITE_COMMUNITY_MESSAGES_COLLECTION_ID as string | undefined) ||
+  "community_messages";
+
+export const CHANNELS = [
+  { id: "global", name: "general" },
+  { id: "clips-and-wins", name: "clips-and-wins" },
+  { id: "find-players", name: "find-players" },
+  { id: "bugs-and-ideas", name: "bugs-and-ideas" },
+] as const;
+
+export type ChannelId = (typeof CHANNELS)[number]["id"];
+
+let sessionToken: string | null = null;
+export function setSession(token: string | null | undefined): void {
+  sessionToken = token || null;
+}
+
+function headers(json = false): Record<string, string> {
+  const h: Record<string, string> = { "X-Appwrite-Project": PROJECT_ID };
+  if (sessionToken) h["X-Appwrite-Session"] = sessionToken;
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
+
+function uniqueId(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+type Query =
+  | { method: "equal"; attribute: string; values: unknown[] }
+  | { method: "orderDesc" | "orderAsc"; attribute: string }
+  | { method: "limit"; value: number };
+
+export type Message = {
+  $id: string;
+  roomId: string;
+  userId: string;
+  userName: string;
+  avatarUrl: string;
+  text: string;
+  $createdAt: string;
+};
+
+type Doc = Record<string, unknown> & { $id: string; $createdAt?: string };
+
+function mapMessage(doc: Doc): Message {
+  return {
+    $id: String(doc.$id ?? ""),
+    roomId: String(doc.roomId ?? ""),
+    userId: String(doc.userId ?? ""),
+    userName: String(doc.userName ?? ""),
+    avatarUrl: String(doc.avatarUrl ?? ""),
+    text: String(doc.text ?? ""),
+    $createdAt: String(doc.$createdAt ?? ""),
+  };
+}
+
+export async function listMessages(roomId: string, limit = 80): Promise<Message[]> {
+  try {
+    const q = encodeURIComponent(
+      JSON.stringify([
+        { method: "equal", attribute: "roomId", values: [roomId] },
+        { method: "orderDesc", attribute: "$createdAt" },
+        { method: "limit", value: limit },
+      ] satisfies Query[]),
+    );
+    const res = await fetch(
+      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${MESSAGES_COL}/documents?queries=${q}`,
+      { headers: headers() },
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as { documents?: Doc[] };
+    return (json.documents || []).map(mapMessage).reverse();
+  } catch {
+    return [];
+  }
+}
+
+const PROFANITY =
+  /fuck|shit|bitch|asshole|bastard|cunt|dick|nigg|retard|slut|whore|twat|wanker|jackass|faggot|fuk/gi;
+
+export async function sendMessage(input: {
+  roomId: string;
+  userId: string;
+  userName: string;
+  avatarUrl?: string;
+  text: string;
+}): Promise<{ ok: boolean; message?: Message; error?: string }> {
+  const clean = input.text
+    .replace(PROFANITY, "#".repeat(4))
+    .slice(0, 1000)
+    .trim();
+  if (!clean) return { ok: false, error: "That message isn't allowed." };
+  if (!sessionToken) return { ok: false, error: "Not signed in." };
+  try {
+    const res = await fetch(
+      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${MESSAGES_COL}/documents`,
+      {
+        method: "POST",
+        headers: headers(true),
+        body: JSON.stringify({
+          documentId: uniqueId(),
+          data: {
+            roomId: input.roomId,
+            userId: input.userId,
+            userName: input.userName.slice(0, 60),
+            avatarUrl: (input.avatarUrl || "").slice(0, 400),
+            text: clean,
+            flagged: 0,
+          },
+          permissions: [
+            "read(Role:users())",
+            `update(Role:user(${input.userId}))`,
+            `delete(Role:user(${input.userId}))`,
+          ],
+        }),
+      },
+    );
+    if (!res.ok) return { ok: false, error: "Send failed." };
+    return { ok: true, message: mapMessage((await res.json()) as Doc) };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+/** Live updates via Appwrite Realtime with a polling fallback. */
+export function subscribeRoom(roomId: string, cb: (m: Message) => void): () => void {
+  const seen = new Set<string>();
+  let ws: WebSocket | null = null;
+  let poll: ReturnType<typeof setInterval> | null = null;
+  const emit = (m: Message) => {
+    if (m.roomId !== roomId || seen.has(m.$id)) return;
+    seen.add(m.$id);
+    cb(m);
+  };
+  listMessages(roomId).then((msgs) => msgs.forEach((m) => seen.add(m.$id)));
+  try {
+    const url =
+      ENDPOINT.replace(/^http/, "ws") +
+      `/realtime?project=${PROJECT_ID}` +
+      `&channels[]=${encodeURIComponent(
+        `databases.${DATABASE_ID}.collections.${MESSAGES_COL}.documents`,
+      )}`;
+    ws = new WebSocket(url);
+    ws.onmessage = (ev) => {
+      try {
+        const data = JSON.parse(ev.data as string) as {
+          events?: string[];
+          payload?: Doc;
+        };
+        if (!data.events?.some((e) => e.endsWith(".create"))) return;
+        if (data.payload) emit(mapMessage(data.payload));
+      } catch {
+        /* ignore */
+      }
+    };
+  } catch {
+    ws = null;
+  }
+  poll = setInterval(() => {
+    listMessages(roomId).then((msgs) => msgs.forEach(emit));
+  }, 4000);
+  return () => {
+    if (poll) clearInterval(poll);
+    try {
+      ws?.close();
+    } catch {
+      /* noop */
+    }
+  };
+}
