@@ -266,6 +266,9 @@ class FakeServer {
   edit() {
     return Promise.resolve();
   }
+  syncMembers() {
+    return Promise.resolve();
+  }
   get orderedChannels(): FakeChannel[] {
     return this.channels;
   }
