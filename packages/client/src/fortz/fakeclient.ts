@@ -201,6 +201,9 @@ class FakeChannel {
   havePermission() {
     return true;
   }
+  orPermission() {
+    return true;
+  }
   userSlowmode() {
     return 0;
   }
@@ -239,6 +242,7 @@ class FakeServer {
   private client: FakeClient;
   constructor(client: FakeClient) {
     this.client = client;
+    this.iconURL = "/titleicon.png";
     this.member = new FakeMember(this);
     this.channels = CHANNELS.map((c) => {
       const ch = new FakeChannel(client, c.id, c.name);

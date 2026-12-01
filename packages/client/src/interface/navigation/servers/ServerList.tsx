@@ -415,20 +415,18 @@ export const ServerList = (props: Props) => {
             </Portal>
           )}
         </Show>
-        <Show when={instance.isStoat}>
-          <Tooltip placement="right" content={"Find new servers to join"}>
-            <a
-              href={state.layout.getLastActiveDiscoverPath()}
-              class={entryContainer()}
-            >
-              <Avatar
-                size={42}
-                fallback={<Symbol fill>explore</Symbol>}
-                shape="circle"
-              />
-            </a>
-          </Tooltip>
-        </Show>
+        <Tooltip placement="right" content={"Find new servers to join"}>
+          <a
+            href={state.layout.getLastActiveDiscoverPath()}
+            class={entryContainer()}
+          >
+            <Avatar
+              size={42}
+              fallback={<Symbol fill>explore</Symbol>}
+              shape="circle"
+            />
+          </a>
+        </Tooltip>
       </div>
       <Shadow>
         <div />
