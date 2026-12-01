@@ -303,7 +303,11 @@ export class FakeClient {
     this.servers.set(server.id, server);
     server.channels.forEach((c) => this.channels.set(c.id, c));
     // default thefortz user (id must be a valid ULID for decodeTime)
-    this.setUser("01ARZ3NDEKTSV4RRFFQ69G5FAV", "thefortz", undefined);
+    this.setUser(
+      "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "thefortz",
+      "https://thefortz.me/thefortztext.webp",
+    );
 
     // receive thefortz.me session from the parent window
     window.addEventListener("message", this.handleAuth);

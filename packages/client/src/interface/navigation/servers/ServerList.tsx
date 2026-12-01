@@ -478,7 +478,7 @@ export const ServerList = (props: Props) => {
         >
           <Avatar
             size={42}
-            src={props.user.animatedAvatarURL}
+            src={props.user.avatarURL}
             fallback={props.user.username}
             shape="circle"
             interactive
