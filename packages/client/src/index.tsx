@@ -61,9 +61,9 @@ function PWARedirect() {
   return <Navigate href={state.layout.getLastActivePath()} />;
 }
 
-/** THEFORTZ: boot straight into the thefortz server's #general channel. */
+/** THEFORTZ: home shows Friends like real Stoat. */
 function OpenGeneral() {
-  return <Navigate href="/server/thefortz/channel/global" />;
+  return <Navigate href="/friends" />;
 }
 
 /**
@@ -179,6 +179,7 @@ const routes = () => (
       <Route path="/invite/:code" component={InviteRedirect} />
       <Route path="/bot/:code" component={BotRedirect} />
       <Route path="/friends" component={Friends} />
+      <Route path="/app" component={Friends} />
       <Route path="/server/:server/*">
         <Route path="/channel/:channel/*" component={ChannelPage} />
         <Route path="/*" component={ServerHome} />

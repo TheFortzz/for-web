@@ -241,6 +241,9 @@ class FakeServer {
   hasPermission() {
     return true;
   }
+  orPermission() {
+    return true;
+  }
   get orderedChannels(): FakeChannel[] {
     return this.channels;
   }
