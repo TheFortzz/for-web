@@ -167,6 +167,7 @@ class FakeChannel {
   mature = false;
   unread = false;
   mentions = new Set<string>();
+  typing: unknown[] = [];
   lastMessage?: FakeMessage;
   private client: FakeClient;
   constructor(client: FakeClient, id: string, name: string) {
@@ -306,6 +307,10 @@ export class FakeClient {
 
   get sessionId() {
     return "thefortz";
+  }
+
+  ready() {
+    return true;
   }
 
   setUser(id: string, username: string, avatar?: string) {
