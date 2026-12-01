@@ -438,14 +438,6 @@ export const ServerList = (props: Props) => {
             </Portal>
           )}
         </Show>
-        <Tooltip placement="right" content={"Create or join a server"}>
-          <a
-            class={entryContainer()}
-            onClick={() => props.onCreateOrJoinServer()}
-          >
-            <Avatar size={42} fallback={<Symbol>add</Symbol>} shape="circle" />
-          </a>
-        </Tooltip>
         <Show when={instance.isStoat}>
           <Tooltip placement="right" content={"Find new servers to join"}>
             <a
@@ -472,6 +464,22 @@ export const ServerList = (props: Props) => {
           <Avatar
             size={42}
             fallback={<Symbol fill>settings</Symbol>}
+            shape="circle"
+            interactive
+          />
+        </a>
+      </Tooltip>
+      <Tooltip placement="right" content={props.user.username}>
+        <a
+          class={entryContainer()}
+          onClick={() =>
+            openModal({ type: "user_profile", user: props.user })
+          }
+        >
+          <Avatar
+            size={42}
+            src={props.user.animatedAvatarURL}
+            fallback={props.user.username}
             shape="circle"
             interactive
           />
