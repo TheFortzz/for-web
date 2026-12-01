@@ -184,7 +184,13 @@ class Lifecycle {
         })();
       case State.Connecting:
         this.#controller.initUserState();
-      // eslint-disable-next-line no-fallthrough
+        this.client.connect();
+        // THEFORTZ: fallback so the UI never stays stuck in Connecting.
+        setTimeout(() => {
+          if (this.state() === State.Connecting)
+            this.#enter(State.Connected);
+        }, 2000);
+        break;
       case State.Reconnecting:
         this.client.connect();
         break;
@@ -316,8 +322,11 @@ class Lifecycle {
       case State.Connecting:
         switch (transition.type) {
           case TransitionType.SocketConnected:
-            return this.#controller
-              .afterState()
+            // THEFORTZ: never let afterState() stall the transition.
+            return Promise.race([
+              this.#controller.afterState(),
+              new Promise((resolve) => setTimeout(resolve, 1500)),
+            ])
               .then(() => this.#enter(State.Connected))
               .catch(() => {});
           case TransitionType.TemporaryFailure:

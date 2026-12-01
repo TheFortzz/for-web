@@ -295,7 +295,12 @@ export class FakeClient {
       const msg = new FakeMessage(m, ch, this.users);
       this.events.emit("messageCreate", msg);
     });
-    setTimeout(() => this.events.emit("ready"), 0);
+    // THEFORTZ: emit synchronously so the controller's onReady runs within
+    // the same tick as connect() (a deferred emit can be missed).
+    (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+      stage: "ready-emit-sync",
+    };
+    this.events.emit("ready");
     this.events.emit("state", "Connected");
     (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
       stage: "ready-emitted",
