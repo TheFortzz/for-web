@@ -242,6 +242,9 @@ export class FakeClient {
   private unsub: (() => void) | null = null;
 
   constructor() {
+    (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+      stage: "client-constructed",
+    };
     const server = new FakeServer(this);
     this.servers.set(server.id, server);
     server.channels.forEach((c) => this.channels.set(c.id, c));
@@ -283,6 +286,9 @@ export class FakeClient {
   }
 
   async connect() {
+    (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+      stage: "connect-called",
+    };
     // subscribe to the active channel for live messages
     const ch = this.channels.get("global");
     if (ch) this.unsub = subscribeRoom("global", (m) => {
@@ -291,6 +297,9 @@ export class FakeClient {
     });
     setTimeout(() => this.events.emit("ready"), 0);
     this.events.emit("state", "Connected");
+    (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+      stage: "ready-emitted",
+    };
   }
 
   useExistingSession(_session: unknown) {

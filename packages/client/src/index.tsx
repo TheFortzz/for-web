@@ -3,7 +3,7 @@
  */
 import "./sentry";
 
-import { JSX, createEffect, on, onMount } from "solid-js";
+import { JSX, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
 import { render } from "solid-js/web";
 
 import { attachDevtoolsOverlay } from "@solid-devtools/overlay";
@@ -229,12 +229,63 @@ try {
   /* ignore */
 }
 
+/**
+ * THEFORTZ debug badge: shows boot stage + seeded auth so we can see where the
+ * app stalls without a console. Remove once #general renders.
+ */
+function DebugBadge() {
+  const [info, setInfo] = createSignal("fortz: booting...");
+
+  onMount(() => {
+    const tick = () => {
+      let auth = "none";
+      try {
+        const a = JSON.parse(localStorage.getItem("auth") || "null");
+        auth = a?.session
+          ? `user=${a.session.userId} valid=${a.session.valid}`
+          : "no-session";
+      } catch {
+        /* ignore */
+      }
+      const dbg =
+        (window as unknown as { __fortzDebug?: { stage?: string } })
+          .__fortzDebug?.stage || "?";
+      setInfo(`fortz: ${dbg} | auth: ${auth}`);
+    };
+    tick();
+    const t = setInterval(tick, 500);
+    onCleanup(() => clearInterval(t));
+  });
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        zIndex: 99999,
+        background: "#000c",
+        color: "#0f0",
+        font: "12px monospace",
+        padding: "2px 6px",
+        pointerEvents: "none",
+        maxWidth: "100vw",
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+      }}
+    >
+      {info()}
+    </div>
+  );
+}
+
 if (!escapeSelfEmbed())
   render(
     () => (
       <DeviceContext>
         <I18nProvider>
           <SnackbarProvider controller={snackbarCtrl}>
+            <DebugBadge />
             <Router>
               <Route path="/i/:host" component={InstanceContext}>
                 {routes()}
