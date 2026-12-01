@@ -41,6 +41,7 @@ import "@revolt/ui/styles";
 
 import { AndroidNag } from "./AndroidNag";
 import AuthPage from "./Auth";
+import { AutoAuthGate } from "./fortz/autoauth";
 import Interface from "./Interface";
 import "./index.css";
 import { DevelopmentPage } from "./interface/Development";
@@ -137,7 +138,7 @@ function MountContext(props: { children?: JSX.Element }) {
               <VoiceContext>
                 <QueryClientProvider client={client}>
                   <QueryCacheReset client={client} />
-                  {props.children}
+                  <AutoAuthGate>{props.children}</AutoAuthGate>
                   <ModalRenderer />
                   <FloatingManager />
                   <AndroidNag />
