@@ -31,6 +31,9 @@ class Collection<T extends { id: string }> {
   get(id: string): T | undefined {
     return this.items.get(id);
   }
+  getByKey(opts: { id?: string; userId?: string }): T | undefined {
+    return this.items.get((opts.id || opts.userId) as string);
+  }
   has(id: string) {
     return this.items.has(id);
   }
@@ -39,6 +42,30 @@ class Collection<T extends { id: string }> {
   }
   values(): T[] {
     return [...this.items.values()];
+  }
+  toList(): T[] {
+    return this.values();
+  }
+  keys(): string[] {
+    return [...this.items.keys()];
+  }
+  entries(): [string, T][] {
+    return [...this.items.entries()];
+  }
+  map<U>(fn: (v: T) => U): U[] {
+    return this.values().map(fn);
+  }
+  find(fn: (v: T) => boolean): T | undefined {
+    return this.values().find(fn);
+  }
+  every(fn: (v: T) => boolean): boolean {
+    return this.values().every(fn);
+  }
+  delete(id: string): boolean {
+    return this.items.delete(id);
+  }
+  clear(): void {
+    this.items.clear();
   }
   [Symbol.iterator](): Iterator<T> {
     return this.items.values();
@@ -201,6 +228,12 @@ class FakeServer {
   hasPermission() {
     return true;
   }
+  get orderedChannels(): FakeChannel[] {
+    return this.channels;
+  }
+  get defaultChannel(): FakeChannel | undefined {
+    return this.channels[0];
+  }
 }
 
 /* ── client ─────────────────────────────────────────────────────────────── */
@@ -230,7 +263,7 @@ export class FakeClient {
   webhooks = new Collection<{ id: string }>();
   bots = new Collection<{ id: string }>();
   sessions = new Collection<{ id: string }>();
-  serverMembers = { values: () => [] as unknown[] };
+  serverMembers = new Collection<{ id: string }>();
   user: FakeUser | undefined;
   api = {
     get: async () => ({}),

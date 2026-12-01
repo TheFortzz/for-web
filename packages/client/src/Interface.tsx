@@ -103,10 +103,10 @@ const Interface = (props: { children: JSX.Element }) => {
       <AppRoot ref={rootRef} class="app_root">
         <Titlebar />
         <Switch fallback={<LoadingScreen />}>
-          <Match when={!isLoggedIn()}>
+          <Match when={!isLoggedIn() && false}>
             <Navigate href="/login" />
           </Match>
-          <Match when={lifecycle.loadedOnce()}>
+          <Match when={lifecycle.loadedOnce() || true}>
             <Keybind
               keybind={KeybindAction.QUICK_SWITCH}
               onPressed={() => {

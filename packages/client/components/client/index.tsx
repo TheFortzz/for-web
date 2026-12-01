@@ -71,11 +71,19 @@ export function ClientContext(props: {
     }
   });
 
+  createEffect(() => {
+    (window as unknown as { __fortzLife?: unknown }).__fortzLife = {
+      ready: ready(),
+      isLoggedIn: controller.isLoggedIn(),
+      loadedOnce: controller.lifecycle.loadedOnce(),
+      state: controller.lifecycle.state(),
+    };
+  });
+
   return (
     <clientContext.Provider value={controller}>
-      <Show when={ready()} fallback={<LoadingScreen />}>
-        {props.children}
-      </Show>
+      {/* THEFORTZ: render children unconditionally (fake client is always ready) */}
+      {props.children}
       {props.preLoad}
     </clientContext.Provider>
   );
