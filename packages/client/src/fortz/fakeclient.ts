@@ -6,6 +6,11 @@
  */
 import { CHANNELS, type Message as HubMessage, listMessages, sendMessage, setSession, subscribeRoom } from "./api";
 
+/** True if a string is a valid 26-char Crockford-base32 ULID. */
+function isULID(v: string | undefined): v is string {
+  return !!v && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(v);
+}
+
 /* ── tiny event emitter ─────────────────────────────────────────────────── */
 class Emitter {
   private map = new Map<string, Set<(...a: unknown[]) => void>>();
@@ -109,6 +114,9 @@ class FakeUser {
     this.displayName = username;
     this.avatarURL = avatar;
   }
+  openDM() {
+    return Promise.resolve();
+  }
 }
 
 class FakeMember {
@@ -154,10 +162,7 @@ class FakeMessage {
     this.channelId = hub.roomId;
     this.content = hub.text;
     // authorId must be ULID-parseable (Message.tsx calls decodeTime on it)
-    this.authorId =
-      hub.userId && hub.userId !== "thefortz"
-        ? hub.userId
-        : "01ARZ3NDEKTSV4RRFFQ69G5FAV";
+    this.authorId = isULID(hub.userId) ? hub.userId : "01ARZ3NDEKTSV4RRFFQ69G5FAV";
     this.author = users.get(this.authorId) || new FakeUser(this.authorId, hub.userName, hub.avatarUrl);
     this.createdAt = new Date(hub.$createdAt || Date.now());
     this.avatarURL = hub.avatarUrl || undefined;

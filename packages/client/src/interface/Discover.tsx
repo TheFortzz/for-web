@@ -1,104 +1,151 @@
-import { createSignal, onCleanup } from "solid-js";
+import { For, createSignal, onMount } from "solid-js";
 
-import { PublicBot, PublicChannelInvite } from "stoat.js";
-import { styled } from "styled-system/jsx";
+import { useNavigate } from "@revolt/routing";
 
-import { useClient } from "@revolt/client";
-import { useModals } from "@revolt/modal";
-import { paramsFromPathname, useLocation, useNavigate } from "@revolt/routing";
-import { useState } from "@revolt/state";
+import { type Game, listGames } from "../fortz/api";
 
 /**
- * stt.gg wrapper
+ * THEFORTZ — Discover: shows published games (Appwrite) in a grid.
+ * Clicking a game joins the thefortz server (its community lobby).
  */
 export function Discover() {
-  const state = useState();
-  const client = useClient();
-  const location = useLocation();
   const navigate = useNavigate();
-  const { openModal } = useModals();
-  const [ref, setRef] = createSignal<HTMLIFrameElement>();
+  const [games, setGames] = createSignal<Game[]>([]);
+  const [loading, setLoading] = createSignal(true);
 
-  async function onMessage(message: MessageEvent) {
-    const frame = ref();
-    if (!frame) return;
+  onMount(() => {
+    listGames(24).then((g) => {
+      setGames(g);
+      setLoading(false);
+    });
+  });
 
-    const url = new URL(message.origin);
-    if (url.origin !== "https://stt.gg") return;
+  const join = () => navigate("/server/thefortz/channel/global");
 
-    const data = JSON.parse(message.data);
-    console.info(data);
-    if (data.source === "discover") {
-      switch (data.type) {
-        case "init": {
-          frame.contentWindow?.postMessage(
-            JSON.stringify({
-              source: "revolt",
-              type: "theme",
-              theme: {},
-            }),
-            "*",
-          );
-          break;
+  return (
+    <div
+      style={{
+        flex: 1,
+        minWidth: 0,
+        overflowY: "auto",
+        background: "var(--md-sys-color-surface, #0b0b12)",
+        padding: "24px",
+      }}
+    >
+      <h1
+        style={{
+          margin: "0 0 4px",
+          fontSize: "22px",
+          fontWeight: 700,
+          color: "var(--md-sys-color-on-surface, #e6e6f0)",
+        }}
+      >
+        Find Servers
+      </h1>
+      <p
+        style={{
+          margin: "0 0 20px",
+          fontSize: "14px",
+          color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+        }}
+      >
+        Pick a game to jump into its community.
+      </p>
+
+      <For
+        fallback={
+          <div
+            style={{
+              color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+              fontSize: "14px",
+            }}
+          >
+            {loading() ? "Loading games…" : "No live games yet."}
+          </div>
         }
-        case "path": {
-          if (data.path.endsWith("?")) {
-            data.path = data.path.substring(0, data.path.length - 1);
-          }
-
-          navigate(data.path);
-          state.layout.setLastActivePath(data.path);
-          break;
-        }
-        case "navigate": {
-          const url = new URL(data.url);
-          const params = paramsFromPathname(url.pathname);
-
-          if (params.inviteId) {
-            const invite = await client()
-              .api.get(`/invites/${params.inviteId as ""}`)
-              .then((invite) => PublicChannelInvite.from(client(), invite));
-
-            openModal({
-              type: "invite",
-              invite,
-            });
-          } else if (params.botId) {
-            client()
-              .api.get(`/bots/${params.botId as ""}/invite`)
-              .then((bot) => new PublicBot(client(), bot))
-              .then((bot) => openModal({ type: "add_bot", invite: bot }));
-          } else {
-            alert("Missing handler for " + data.url);
-          }
-
-          break;
-        }
-        case "applyTheme": {
-          alert("revite themes are not supported!");
-          break;
-        }
-      }
-    }
-  }
-
-  window.addEventListener("message", onMessage);
-  onCleanup(() => window.removeEventListener("message", onMessage));
-
-  // Render the URL once, update path in browser through messaging
-  const query = new URLSearchParams(location.query as Record<string, string>);
-  query.set("embedded", "true");
-  const src = `https://stt.gg/${location.pathname}?${query}`;
-
-  return <Base ref={setRef} src={src} />;
+      >
+        {(game) => (
+          <div
+            onClick={join}
+            style={{
+              display: "inline-flex",
+              flexDirection: "column",
+              width: "220px",
+              margin: "0 16px 16px 0",
+              borderRadius: "12px",
+              overflow: "hidden",
+              background: "var(--md-sys-color-surface-container, #141223)",
+              cursor: "pointer",
+              transition: "transform .12s ease, box-shadow .12s ease",
+              boxShadow: "0 2px 8px #0006",
+            }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLDivElement).style.transform =
+                "translateY(-2px)";
+              (e.currentTarget as HTMLDivElement).style.boxShadow =
+                "0 6px 18px #a855f733";
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLDivElement).style.transform = "";
+              (e.currentTarget as HTMLDivElement).style.boxShadow =
+                "0 2px 8px #0006";
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "124px",
+                background:
+                  "linear-gradient(135deg, #a855f7 0%, #6d28d9 100%)",
+                display: "grid",
+                placeItems: "center",
+                overflow: "hidden",
+              }}
+            >
+              <For
+                fallback={
+                  <span style={{ fontSize: "40px", opacity: 0.6 }}>◆</span>
+                }
+              >
+                {(url) => (
+                  <img
+                    src={url}
+                    alt={game.title}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                )}
+              </For>
+            </div>
+            <div style={{ padding: "10px 12px 12px" }}>
+              <div
+                style={{
+                  fontSize: "15px",
+                  fontWeight: 600,
+                  color: "var(--md-sys-color-on-surface, #e6e6f0)",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {game.title}
+              </div>
+              <div
+                style={{
+                  fontSize: "12px",
+                  color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+                  marginTop: "2px",
+                }}
+              >
+                by {game.creator || "unknown"}
+              </div>
+            </div>
+          </div>
+        )}
+      </For>
+    </div>
+  );
 }
-
-const Base = styled("iframe", {
-  base: {
-    minWidth: 0,
-    flexGrow: 1,
-    display: "flex",
-    position: "relative",
-    flexDirection: "column",
-  },
-});

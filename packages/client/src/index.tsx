@@ -286,7 +286,6 @@ if (!escapeSelfEmbed())
       <DeviceContext>
         <I18nProvider>
           <SnackbarProvider controller={snackbarCtrl}>
-            <DebugBadge />
             <Router>
               <Route path="/i/:host" component={InstanceContext}>
                 {routes()}
