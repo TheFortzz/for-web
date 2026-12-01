@@ -189,6 +189,9 @@ class Lifecycle {
         this.client.connect();
         break;
       case State.Connected:
+        (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+          stage: "connected",
+        };
         this.#controller.state.auth.markValid();
         this.#setLoadedOnce(true);
         this.#connectionFailures = 0;
@@ -371,10 +374,14 @@ class Lifecycle {
     }
   }
 
-  private onReady = () =>
+  private onReady = () => {
+    (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+      stage: "onReady-fired",
+    };
     this.transition({
       type: TransitionType.SocketConnected,
     });
+  };
 
   private onPolicyChanges = (
     changes: ProtocolV1["types"]["policyChange"][],
@@ -511,9 +518,18 @@ export default class ClientController {
   /** Hydrate user state */
   initUserState() {
     this.#waitState = (async () => {
+      (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+        stage: "hydrate-start",
+      };
       try {
         await this.state.hydrate();
+        (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+          stage: "hydrate-done",
+        };
       } catch (e) {
+        (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
+          stage: "hydrate-error",
+        };
         this.lifecycle.showError(e);
         throw e;
       } finally {
