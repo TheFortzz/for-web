@@ -111,38 +111,6 @@ export const HomeSidebar = (props: Props) => {
 
           <div style={{ height: "5px" }} />
 
-          <Switch
-            fallback={
-              <MenuButton
-                size="normal"
-                attention={"normal"}
-                icon={<Symbol>note_stack</Symbol>}
-                onClick={() => props.openSavedNotes(navigate)}
-              >
-                <ButtonTitle>
-                  <Trans>Saved Notes</Trans>
-                </ButtonTitle>
-              </MenuButton>
-            }
-          >
-            <Match when={savedNotesChannelId()}>
-              <MenuButton
-                href={`/channel/${savedNotesChannelId()}`}
-                size="normal"
-                icon={<Symbol>note_stack</Symbol>}
-                attention={
-                  props.channelId && savedNotesChannelId() === props.channelId
-                    ? "selected"
-                    : "normal"
-                }
-              >
-                <ButtonTitle>
-                  <Trans>Saved Notes</Trans>
-                </ButtonTitle>
-              </MenuButton>
-            </Match>
-          </Switch>
-
           <Category>
             Direct Messages
             <a

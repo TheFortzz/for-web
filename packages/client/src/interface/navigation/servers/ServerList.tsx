@@ -285,7 +285,7 @@ export const ServerList = (props: Props) => {
           <Avatar
             shape="circle"
             size={42}
-            fallback={<Symbol fill>home</Symbol>}
+            fallback={<Symbol fill>group</Symbol>}
             holepunch={homeNotifications() ? "top-right" : undefined}
             overlay={
               <Show when={homeNotifications()}>

@@ -1,4 +1,4 @@
-import { For, createSignal, onMount } from "solid-js";
+import { For, Show, createSignal, onMount } from "solid-js";
 
 import { useNavigate } from "@revolt/routing";
 
@@ -52,18 +52,18 @@ export function Discover() {
         Pick a game to jump into its community.
       </p>
 
-      <For
-        fallback={
-          <div
-            style={{
-              color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
-              fontSize: "14px",
-            }}
-          >
-            {loading() ? "Loading games…" : "No live games yet."}
-          </div>
-        }
-      >
+      <Show when={!loading() && games().length === 0}>
+        <div
+          style={{
+            color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+            fontSize: "14px",
+          }}
+        >
+          No live games yet.
+        </div>
+      </Show>
+
+      <For each={games()}>
         {(game) => (
           <div
             onClick={join}
@@ -102,23 +102,16 @@ export function Discover() {
                 overflow: "hidden",
               }}
             >
-              <For
-                fallback={
-                  <span style={{ fontSize: "40px", opacity: 0.6 }}>◆</span>
-                }
+              <Show
+                when={game.thumbnailUrl}
+                fallback={<span style={{ fontSize: "40px", opacity: 0.6 }}>◆</span>}
               >
-                {(url) => (
-                  <img
-                    src={url}
-                    alt={game.title}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                    }}
-                  />
-                )}
-              </For>
+                <img
+                  src={game.thumbnailUrl}
+                  alt={game.title}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              </Show>
             </div>
             <div style={{ padding: "10px 12px 12px" }}>
               <div
