@@ -297,29 +297,6 @@ export const ServerList = (props: Props) => {
             }
           />
         </a>
-        <Tooltip
-          placement="right"
-          content={() => (
-            <Column>
-              <span>{props.user.username}</span>
-              <Text class="label" size="small">
-                {props.user.presence}
-              </Text>
-            </Column>
-          )}
-          aria={props.user.username}
-        >
-          <a ref={setMenuButton} class={entryContainer()}>
-            <Avatar
-              size={42}
-              src={props.user.avatarURL}
-              holepunch={"bottom-right"}
-              overlay={<UserStatus.Graphic status={props.user.presence} />}
-              interactive
-            />
-          </a>
-          <UserMenu anchor={menuButton} />
-        </Tooltip>
         <For each={props.unreadConversations.slice(0, 9)}>
           {(conversation) => (
             <Tooltip placement="right" content={conversation.displayName}>
@@ -469,21 +446,28 @@ export const ServerList = (props: Props) => {
           />
         </a>
       </Tooltip>
-      <Tooltip placement="right" content={props.user.username}>
-        <a
-          class={entryContainer()}
-          onClick={() =>
-            openModal({ type: "user_profile", user: props.user })
-          }
-        >
+      <Tooltip
+        placement="right"
+        content={() => (
+          <Column>
+            <span>{props.user.username}</span>
+            <Text class="label" size="small">
+              {props.user.presence}
+            </Text>
+          </Column>
+        )}
+        aria={props.user.username}
+      >
+        <a ref={setMenuButton} class={entryContainer()}>
           <Avatar
             size={42}
             src={props.user.avatarURL}
-            fallback={props.user.username}
-            shape="circle"
+            holepunch={"bottom-right"}
+            overlay={<UserStatus.Graphic status={props.user.presence} />}
             interactive
           />
         </a>
+        <UserMenu anchor={menuButton} />
       </Tooltip>
     </ServerListBase>
   );
