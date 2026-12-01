@@ -185,6 +185,7 @@ class FakeChannel {
   unread = false;
   mentions = new Set<string>();
   typing: unknown[] = [];
+  voiceParticipants = new Map<string, unknown>();
   lastMessage?: FakeMessage;
   private client: FakeClient;
   constructor(client: FakeClient, id: string, name: string) {
