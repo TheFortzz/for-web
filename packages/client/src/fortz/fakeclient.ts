@@ -20,6 +20,14 @@ class Emitter {
   emit(ev: string, ...args: unknown[]) {
     this.map.get(ev)?.forEach((cb) => cb(...args));
   }
+  /** Connection state (2 = connected), mirrors stoat.js EventClient. */
+  state() {
+    return 2;
+  }
+  /** No-op send (typing/ack frames); the fake client has no socket. */
+  send(_data: unknown) {
+    /* noop */
+  }
 }
 
 /* ── collection (Map-like) ──────────────────────────────────────────────── */
@@ -145,8 +153,12 @@ class FakeMessage {
     this.id = hub.$id;
     this.channelId = hub.roomId;
     this.content = hub.text;
-    this.authorId = hub.userId;
-    this.author = users.get(hub.userId) || new FakeUser(hub.userId, hub.userName, hub.avatarUrl);
+    // authorId must be ULID-parseable (Message.tsx calls decodeTime on it)
+    this.authorId =
+      hub.userId && hub.userId !== "thefortz"
+        ? hub.userId
+        : "01ARZ3NDEKTSV4RRFFQ69G5FAV";
+    this.author = users.get(this.authorId) || new FakeUser(this.authorId, hub.userName, hub.avatarUrl);
     this.createdAt = new Date(hub.$createdAt || Date.now());
     this.avatarURL = hub.avatarUrl || undefined;
     this.channel = channel;
@@ -282,8 +294,8 @@ export class FakeClient {
     const server = new FakeServer(this);
     this.servers.set(server.id, server);
     server.channels.forEach((c) => this.channels.set(c.id, c));
-    // default thefortz user
-    this.setUser("thefortz", "thefortz", undefined);
+    // default thefortz user (id must be a valid ULID for decodeTime)
+    this.setUser("01ARZ3NDEKTSV4RRFFQ69G5FAV", "thefortz", undefined);
 
     // receive thefortz.me session from the parent window
     window.addEventListener("message", this.handleAuth);
