@@ -25,6 +25,13 @@ function writeMap(map: Map) {
   }
 }
 
+/** Find an existing server the user is in by name (never creates). */
+export function findServer(client: Client, name: string): Server | undefined {
+  return [...client.servers.values()].find(
+    (s) => s.name.toLowerCase() === name.toLowerCase(),
+  );
+}
+
 /** Find a server the user is in by name, or create it (icon = thumbnail). */
 export async function findOrCreateServer(
   client: Client,
@@ -35,8 +42,12 @@ export async function findOrCreateServer(
   // 1) cached id from a previous join
   const cachedId = readMap()[key];
   if (cachedId) {
-    const cached = client.servers.get(cachedId);
-    if (cached) return cached;
+    try {
+      const cached = client.servers.get(cachedId);
+      if (cached) return cached;
+    } catch {
+      /* stale id — fall through */
+    }
   }
 
   // 2) an existing server with the same name

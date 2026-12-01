@@ -10,7 +10,7 @@ import { useNavigate } from "@revolt/routing";
 import { useSnackbar } from "@revolt/ui";
 
 import { type Game, listGames } from "../fortz/games";
-import { findOrCreateServer } from "../fortz/stoat";
+import { findServer } from "../fortz/stoat";
 
 const BG = "#0f172a";
 const PANEL = "#111c33";
@@ -50,13 +50,16 @@ export function Discover() {
     if (joining()) return;
     setJoining(game.id);
     try {
-      const server = await findOrCreateServer(
-        client(),
-        game.id,
-        game.title,
-        game.thumbnailUrl || undefined,
-      );
-      navigate(`/server/${server.id}`);
+      const server = findServer(client(), game.title);
+      if (server) {
+        navigate(`/server/${server.id}`);
+      } else {
+        showError(
+          new Error(
+            `“${game.title}” has no server yet — ask an admin to create it.`,
+          ),
+        );
+      }
     } catch (e) {
       showError(e);
     } finally {
