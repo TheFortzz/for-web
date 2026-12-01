@@ -31,11 +31,17 @@ export async function loadAndSwitchLocale(
   localeOptions: LocaleOptions,
 ) {
   if (key !== i18n.locale) {
-    const data =
-      Languages[key].i18n === "en"
-        ? en
-        : (await import(`./catalogs/${Languages[key].i18n}/messages.ts`))
-            .messages;
+    const glob = import.meta.glob("./catalogs/*/messages.mjs") as Record<
+      string,
+      () => Promise<{ messages: unknown }>
+    >;
+    const path = `./catalogs/${Languages[key].i18n}/messages.mjs`;
+    const loader = glob[path];
+    const data = Languages[key].i18n === "en"
+      ? en
+      : loader
+        ? (await loader()).messages
+        : en;
 
     i18n.load({
       [key]: data,
