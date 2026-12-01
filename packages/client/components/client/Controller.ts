@@ -522,7 +522,12 @@ export default class ClientController {
         stage: "hydrate-start",
       };
       try {
-        await this.state.hydrate();
+        // THEFORTZ: never let localforage/IndexedDB block the UI. Our fake
+        // client sources data from Appwrite, so cap the hydrate wait.
+        await Promise.race([
+          this.state.hydrate(),
+          new Promise((resolve) => setTimeout(resolve, 1200)),
+        ]);
         (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
           stage: "hydrate-done",
         };
@@ -531,7 +536,6 @@ export default class ClientController {
           stage: "hydrate-error",
         };
         this.lifecycle.showError(e);
-        throw e;
       } finally {
         this.#swapping = false;
         this.#setReady(true);
