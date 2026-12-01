@@ -87,15 +87,18 @@ function fileUrl(fileId: string): string {
 
 export async function listMessages(roomId: string, limit = 80): Promise<Message[]> {
   try {
-    const q = encodeURIComponent(
-      JSON.stringify([
-        { method: "equal", attribute: "roomId", values: [roomId] },
-        { method: "orderDesc", attribute: "$createdAt" },
-        { method: "limit", value: limit },
-      ] satisfies Query[]),
+    const params = new URLSearchParams();
+    params.append(
+      "queries[]",
+      JSON.stringify({ method: "equal", attribute: "roomId", values: [roomId] }),
     );
+    params.append(
+      "queries[]",
+      JSON.stringify({ method: "orderDesc", attribute: "$createdAt" }),
+    );
+    params.append("limit", String(limit));
     const res = await fetch(
-      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${MESSAGES_COL}/documents?queries=${q}`,
+      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${MESSAGES_COL}/documents?${params.toString()}`,
       { headers: headers() },
     );
     if (!res.ok) return [];
@@ -197,14 +200,14 @@ export function subscribeRoom(roomId: string, cb: (m: Message) => void): () => v
 /** Published, live games for the Active Game card. */
 export async function listGames(limit = 10): Promise<Game[]> {
   try {
-    const q = encodeURIComponent(
-      JSON.stringify([
-        { method: "equal", attribute: "status", values: ["live"] },
-        { method: "limit", value: limit },
-      ] satisfies Query[]),
+    const params = new URLSearchParams();
+    params.append(
+      "queries[]",
+      JSON.stringify({ method: "equal", attribute: "status", values: ["live"] }),
     );
+    params.append("limit", String(limit));
     const res = await fetch(
-      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${GAMES_COL}/documents?queries=${q}`,
+      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${GAMES_COL}/documents?${params.toString()}`,
       { headers: headers() },
     );
     if (!res.ok) return [];
