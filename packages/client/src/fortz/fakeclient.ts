@@ -195,6 +195,9 @@ class FakeChannel {
   get isVoice() {
     return false;
   }
+  get serverId() {
+    return this.server?.id;
+  }
   havePermission() {
     return true;
   }
@@ -246,8 +249,17 @@ class FakeServer {
   hasPermission() {
     return true;
   }
+  havePermission() {
+    return true;
+  }
   orPermission() {
     return true;
+  }
+  ack() {
+    return Promise.resolve();
+  }
+  edit() {
+    return Promise.resolve();
   }
   get orderedChannels(): FakeChannel[] {
     return this.channels;
