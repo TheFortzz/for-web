@@ -20,20 +20,21 @@ export {
   useParams,
 } from "@solidjs/router";
 
-const RE_SERVER = /\/server\/([A-Z\d]{26})/;
-const RE_CHANNEL = /\/channel\/([A-Z\d]{26})/;
-const RE_MESSAGE_ID = /\/channel\/[A-Z\d]{26}\/([A-Z\d]{26})/;
-const RE_BOT_ID = /\/bot\/([A-Z\d]{26})/;
+// THEFORTZ: accept any non-slash id (not just 26-char ULIDs).
+const RE_SERVER = /\/server\/([^/]+)/;
+const RE_CHANNEL = /\/channel\/([^/]+)/;
+const RE_MESSAGE_ID = /\/channel\/[^/]+\/([^/]+)/;
+const RE_BOT_ID = /\/bot\/([^/]+)/;
 const RE_HOST = /^\/i\/([\w:.]+)\//;
 
 const RE_INVITE_EXACT = /^(?:\/i\/[\w:.]+)?\/invite\/(\w+)$/;
-const RE_BOT_ID_EXACT = /^(?:\/i\/[\w:.]+)?\/bot\/[A-Z\d]{26}$/;
+const RE_BOT_ID_EXACT = /^(?:\/i\/[\w:.]+)?\/bot\/[^/]+$/;
 
-const RE_SERVER_EXACT = /^(?:\/i\/[\w:.]+)?\/server\/([A-Z\d]{26})$/;
+const RE_SERVER_EXACT = /^(?:\/i\/[\w:.]+)?\/server\/([^/]+)$/;
 const RE_CHANNEL_EXACT =
-  /^(?:\/i\/[\w:.]+)?(?:\/server\/[A-Z\d]{26})?\/channel\/([A-Z\d]{26})(?:\/[A-Z\d]{26})?$/;
+  /^(?:\/i\/[\w:.]+)?(?:\/server\/[^/]+)?\/channel\/([^/]+)(?:\/[^/]+)?$/;
 const RE_MESSAGE_ID_EXACT =
-  /^(?:\/i\/[\w:.]+)?(?:\/server\/[A-Z\d]{26})?\/channel\/[A-Z\d]{26}\/([A-Z\d]{26})$/;
+  /^(?:\/i\/[\w:.]+)?(?:\/server\/[^/]+)?\/channel\/[^/]+\/([^/]+)$/;
 
 /**
  * Route parameters available globally
