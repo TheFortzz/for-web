@@ -92,6 +92,8 @@ export function LoadingScreen(props: { isStoat?: boolean }) {
     // Check the status API for an ongoing incident.
     const statusTimer = setTimeout(async () => {
       //TODO Fetch status from current instance backend instead of only stoat.chat
+      // THEFORTZ: skip external Stoat status fetch (no external backend).
+      return;
       if (!props.isStoat && !instance?.isStoat) return;
       try {
         const res = await fetch(STATUS_API_URL, { signal: controller.signal });
