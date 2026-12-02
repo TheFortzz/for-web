@@ -321,6 +321,11 @@ export class FakeClient {
     (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
       stage: "client-constructed",
     };
+    // Ensure the main thefortz server always exists
+    const mainServer = new FakeServer(this, "thefortz");
+    this.servers.set(mainServer.id, mainServer);
+    mainServer.channels.forEach((c) => this.channels.set(c.id, c));
+
     // default thefortz user (id must be a valid ULID for decodeTime)
     this.setUser(
       "01ARZ3NDEKTSV4RRFFQ69G5FAV",
