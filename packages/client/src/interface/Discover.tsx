@@ -102,7 +102,7 @@ export function Discover() {
               boxSizing: "border-box",
               padding: "14px 18px 14px 50px",
               borderRadius: "14px",
-              border: "1.5px solid var(--md-sys-color-outline, #2a2740)",
+              border: "1.5px solid #2a2740",
               background: "var(--md-sys-color-surface-container, #141223)",
               color: "var(--md-sys-color-on-surface, #e6e6f0)",
               fontSize: "15px",
@@ -161,9 +161,9 @@ export function Discover() {
               minHeight: 0,
               overflowY: "auto",
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
               gap: "20px",
-              justifyContent: "center",
+              justifyItems: "center",
               alignContent: "start",
               paddingBottom: "40px",
             }}
@@ -182,7 +182,8 @@ export function Discover() {
                     transition: "transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease",
                     boxShadow: "0 4px 14px #0005",
                     height: "100%",
-                    minHeight: "280px",
+                    minHeight: "300px",
+                    maxWidth: "320px",
                   }}
                   onMouseEnter={(e) => {
                     const el = e.currentTarget as HTMLDivElement;
@@ -299,8 +300,9 @@ export function Discover() {
                 maxWidth: "380px",
                 borderRadius: "20px",
                 overflow: "hidden",
-                background: "var(--md-sys-color-surface-container-high, #19162c)",
+                background: "#19162c",
                 boxShadow: "0 20px 60px #000a, 0 0 0 1px #2a2740",
+                animation: "fortz-modal-in .22s cubic-bezier(.2,.8,.2,1)",
               }}
             >
               <div
@@ -325,10 +327,10 @@ export function Discover() {
                 </Show>
               </div>
               <div style={{ padding: "22px 24px 24px" }}>
-                <div style={{ fontSize: "22px", fontWeight: 800, color: "var(--md-sys-color-on-surface, #e6e6f0)", marginBottom: "4px" }}>
+                <div style={{ fontSize: "22px", fontWeight: 800, color: "#e6e6f0", marginBottom: "4px" }}>
                   {game().title}
                 </div>
-                <div style={{ fontSize: "14px", color: "var(--md-sys-color-on-surface-variant, #9a9ab0)", marginBottom: "12px" }}>
+                <div style={{ fontSize: "14px", color: "#9a9ab0", marginBottom: "12px" }}>
                   by {game().creator || "unknown"}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px", paddingBottom: "16px", borderBottom: "1px solid #1e1b30" }}>
