@@ -8,6 +8,12 @@
   --md-sys-color-surface-container-high: #141223 !important;
   --md-sys-color-surface-container-highest: #19162c !important;
 }
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
 body {
   background: #0b0b12 !important;
 }
