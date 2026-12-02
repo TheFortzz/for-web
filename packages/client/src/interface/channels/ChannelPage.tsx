@@ -39,7 +39,15 @@ const TEXT_CHANNEL_TYPES: Channel["type"][] = [
 export const ChannelPage: Component = () => {
   const params = useParams();
   const client = useClient();
-  const channel = createMemo(() => client()!.channels.get(params.channel)!);
+  const channel = createMemo(() => {
+    const c = client();
+    if (!c) return undefined;
+    // Ensure server exists so channels are registered
+    if (params.server && c.servers.get(params.server) === undefined) {
+      c.getOrCreateServer(params.server);
+    }
+    return c.channels.get(params.channel!);
+  });
 
   return (
     <Base>
