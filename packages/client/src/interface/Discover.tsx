@@ -36,7 +36,6 @@ export function Discover() {
 
   const join = (game: Game) => {
     setSelected(undefined);
-    // Navigate to the game's server (create if needed via Appwrite)
     navigate(`/server/${game.id}/channel/global`);
   };
 
@@ -48,7 +47,7 @@ export function Discover() {
         minHeight: 0,
         display: "flex",
         flexDirection: "column",
-        background: "var(--md-sys-color-surface, #0b0b12)",
+        background: "#0b0b12",
         padding: "32px 24px",
       }}
     >
@@ -69,7 +68,7 @@ export function Discover() {
               margin: "0 0 8px",
               fontSize: "28px",
               fontWeight: 800,
-              color: "var(--md-sys-color-on-surface, #e6e6f0)",
+              color: "#e6e6f0",
               letterSpacing: "-0.02em",
             }}
           >
@@ -79,7 +78,7 @@ export function Discover() {
             style={{
               margin: 0,
               fontSize: "15px",
-              color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+              color: "#9a9ab0",
             }}
           >
             Search a game and jump into its community.
@@ -95,7 +94,7 @@ export function Discover() {
         >
           <input
             type="text"
-            placeholder="Search games, creators, genres…"
+            placeholder="Search games, creators, genres..."
             value={query()}
             onInput={(e) => setQuery(e.currentTarget.value)}
             style={{
@@ -104,8 +103,8 @@ export function Discover() {
               padding: "14px 18px 14px 50px",
               borderRadius: "14px",
               border: "1.5px solid #2a2740",
-              background: "var(--md-sys-color-surface-container, #141223)",
-              color: "var(--md-sys-color-on-surface, #e6e6f0)",
+              background: "#141223",
+              color: "#e6e6f0",
               fontSize: "15px",
               outline: "none",
               transition: "border-color .15s ease, box-shadow .15s ease",
@@ -132,7 +131,7 @@ export function Discover() {
               transform: "translateY(-50%)",
               width: "20px",
               height: "20px",
-              color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+              color: "#9a9ab0",
               pointerEvents: "none",
             }}
           >
@@ -146,7 +145,7 @@ export function Discover() {
             style={{
               textAlign: "center",
               padding: "48px 20px",
-              color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+              color: "#9a9ab0",
               fontSize: "15px",
             }}
           >
@@ -178,7 +177,7 @@ export function Discover() {
                     flexDirection: "column",
                     borderRadius: "16px",
                     overflow: "hidden",
-                    background: "var(--md-sys-color-surface-container, #141223)",
+                    background: "#141223",
                     cursor: "pointer",
                     transition: "transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease",
                     boxShadow: "0 4px 14px #0005",
@@ -238,7 +237,7 @@ export function Discover() {
                       style={{
                         fontSize: "16px",
                         fontWeight: 700,
-                        color: "var(--md-sys-color-on-surface, #e6e6f0)",
+                        color: "#e6e6f0",
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -250,7 +249,7 @@ export function Discover() {
                     <div
                       style={{
                         fontSize: "13px",
-                        color: "var(--md-sys-color-on-surface-variant, #9a9ab0)",
+                        color: "#9a9ab0",
                         marginTop: "4px",
                       }}
                     >
@@ -266,7 +265,7 @@ export function Discover() {
                       <span style={{ fontSize: "13px", fontWeight: 600, color: "#a855f7" }}>
                         {memberCount().toLocaleString()}
                       </span>
-                      <span style={{ fontSize: "12px", color: "var(--md-sys-color-on-surface-variant, #9a9ab0)" }}>
+                      <span style={{ fontSize: "12px", color: "#9a9ab0" }}>
                         members
                       </span>
                     </div>
@@ -300,17 +299,10 @@ export function Discover() {
                 maxWidth: "380px",
                 borderRadius: "20px",
                 overflow: "hidden",
-                background: "var(--md-sys-color-surface-container-high, #19162c)",
+                background: "#19162c",
                 boxShadow: "0 20px 60px #000a, 0 0 0 1px #2a2740",
-                animation: "fortz-modal-in .22s cubic-bezier(.2,.8,.2,1)",
               }}
             >
-              <style>{`
-                @keyframes fortz-modal-in {
-                  from { opacity: 0; transform: scale(.96) translateY(8px); }
-                  to { opacity: 1; transform: scale(1) translateY(0); }
-                }
-              `}</style>
               <div
                 style={{
                   height: "160px",
@@ -333,10 +325,10 @@ export function Discover() {
                 </Show>
               </div>
               <div style={{ padding: "22px 24px 24px" }}>
-                <div style={{ fontSize: "22px", fontWeight: 800, color: "var(--md-sys-color-on-surface, #e6e6f0)", marginBottom: "4px" }}>
+                <div style={{ fontSize: "22px", fontWeight: 800, color: "#e6e6f0", marginBottom: "4px" }}>
                   {game().title}
                 </div>
-                <div style={{ fontSize: "14px", color: "var(--md-sys-color-on-surface-variant, #9a9ab0"), marginBottom: "12px" }}>
+                <div style={{ fontSize: "14px", color: "#9a9ab0", marginBottom: "12px" }}>
                   by {game().creator || "unknown"}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px", paddingBottom: "16px", borderBottom: "1px solid #1e1b30" }}>
