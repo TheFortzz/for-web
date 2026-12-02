@@ -44,7 +44,9 @@ export function Discover() {
       style={{
         flex: 1,
         minWidth: 0,
-        overflowY: "auto",
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
         background: "var(--md-sys-color-surface, #0b0b12)",
         padding: "32px 24px",
       }}
@@ -53,6 +55,11 @@ export function Discover() {
         style={{
           maxWidth: "1100px",
           margin: "0 auto",
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 0,
         }}
       >
         <header style={{ marginBottom: "28px", textAlign: "center" }}>
