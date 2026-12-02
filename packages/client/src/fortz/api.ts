@@ -222,3 +222,45 @@ export async function listGames(limit = 10): Promise<Game[]> {
     return [];
   }
 }
+
+/** Get real member count for the thefortz server (subscriptions to community_rooms/thefortz). */
+const ROOMS_COL = "community_rooms";
+const SUBSCRIPTIONS_COL = "community_subscriptions";
+
+export async function getThefortzMemberCount(): Promise<number> {
+  try {
+    // First get the room ID for "thefortz"
+    const params = new URLSearchParams();
+    params.append(
+      "queries[]",
+      JSON.stringify({ method: "equal", attribute: "name", values: ["thefortz"] }),
+    );
+    params.append("limit", "1");
+    const roomRes = await fetch(
+      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${ROOMS_COL}/documents?${params.toString()}`,
+      { headers: headers() },
+    );
+    if (!roomRes.ok) return 0;
+    const roomJson = (await roomRes.json()) as { documents?: Doc[] };
+    const room = roomJson.documents?.[0];
+    if (!room) return 0;
+    const roomId = String(room.$id);
+
+    // Now count subscriptions for this room
+    const subParams = new URLSearchParams();
+    subParams.append(
+      "queries[]",
+      JSON.stringify({ method: "equal", attribute: "roomId", values: [roomId] }),
+    );
+    subParams.append("limit", "1"); // We just need total
+    const subRes = await fetch(
+      `${ENDPOINT}/databases/${DATABASE_ID}/collections/${SUBSCRIPTIONS_COL}/documents?${subParams.toString()}`,
+      { headers: headers() },
+    );
+    if (!subRes.ok) return 0;
+    const subJson = (await subRes.json()) as { total?: number };
+    return subJson.total ?? 0;
+  } catch {
+    return 0;
+  }
+}
