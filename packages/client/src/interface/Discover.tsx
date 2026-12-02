@@ -42,19 +42,21 @@ export function Discover() {
   return (
     <div
       style={{
-        flex: 1,
-        minWidth: 0,
-        minHeight: 0,
+        width: "100%",
+        height: "100vh",
+        minHeight: "600px",
         display: "flex",
         flexDirection: "column",
         background: "var(--md-sys-color-surface, #0b0b12)",
         padding: "32px 24px",
+        boxSizing: "border-box",
       }}
     >
       <div
         style={{
           maxWidth: "1100px",
           margin: "0 auto",
+          width: "100%",
           flex: 1,
           minWidth: 0,
           display: "flex",
@@ -90,6 +92,7 @@ export function Discover() {
             maxWidth: "560px",
             margin: "0 auto 28px",
             position: "relative",
+            width: "100%",
           }}
         >
           <input
@@ -182,7 +185,7 @@ export function Discover() {
                     transition: "transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease",
                     boxShadow: "0 4px 14px #0005",
                     height: "100%",
-                    minHeight: "300px",
+                    minHeight: "340px",
                     maxWidth: "320px",
                   }}
                   onMouseEnter={(e) => {
@@ -199,7 +202,7 @@ export function Discover() {
                   <div
                     style={{
                       width: "100%",
-                      aspectRatio: "16 / 10",
+                      height: "180px",
                       background: "linear-gradient(135deg, #a855f7 0%, #6d28d9 100%)",
                       display: "grid",
                       placeItems: "center",
@@ -216,9 +219,7 @@ export function Discover() {
                       <img
                         src={game.thumbnailUrl}
                         alt={game.title}
-                        style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform .3s ease" }}
-                        onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.05)"; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; }}
+                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
                       />
                     </Show>
                     <div
@@ -227,7 +228,7 @@ export function Discover() {
                         bottom: 0,
                         left: 0,
                         right: 0,
-                        height: "60%",
+                        height: "50%",
                         background: "linear-gradient(180deg, transparent 0%, #000a 100%)",
                         pointerEvents: "none",
                       }}
@@ -300,9 +301,8 @@ export function Discover() {
                 maxWidth: "380px",
                 borderRadius: "20px",
                 overflow: "hidden",
-                background: "#19162c",
+                background: "var(--md-sys-color-surface-container-high, #19162c)",
                 boxShadow: "0 20px 60px #000a, 0 0 0 1px #2a2740",
-                animation: "fortz-modal-in .22s cubic-bezier(.2,.8,.2,1)",
               }}
             >
               <div
