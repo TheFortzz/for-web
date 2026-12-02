@@ -203,7 +203,7 @@ export async function listGames(limit = 10): Promise<Game[]> {
     const params = new URLSearchParams();
     params.append(
       "queries[]",
-      JSON.stringify({ method: "equal", attribute: "status", values: ["live"] }),
+      JSON.stringify({ method: "equal", attribute: "status", value: "live" }),
     );
     params.append("limit", String(limit));
     const res = await fetch(
@@ -233,7 +233,7 @@ export async function getThefortzMemberCount(): Promise<number> {
     const params = new URLSearchParams();
     params.append(
       "queries[]",
-      JSON.stringify({ method: "equal", attribute: "name", values: ["thefortz"] }),
+      JSON.stringify({ method: "equal", attribute: "name", value: "thefortz" }),
     );
     params.append("limit", "1");
     const roomRes = await fetch(
@@ -250,16 +250,16 @@ export async function getThefortzMemberCount(): Promise<number> {
     const subParams = new URLSearchParams();
     subParams.append(
       "queries[]",
-      JSON.stringify({ method: "equal", attribute: "roomId", values: [roomId] }),
+      JSON.stringify({ method: "equal", attribute: "roomId", value: roomId }),
     );
-    subParams.append("limit", "1"); // We just need total
+    subParams.append("limit", "1");
     const subRes = await fetch(
       `${ENDPOINT}/databases/${DATABASE_ID}/collections/${SUBSCRIPTIONS_COL}/documents?${subParams.toString()}`,
       { headers: headers() },
     );
     if (!subRes.ok) return 0;
-    const subJson = (await subRes.json()) as { total?: number };
-    return subJson.total ?? 0;
+    const subJson = (await subRes.json()) as { documents?: Doc[]; total?: number };
+    return subJson.total ?? subJson.documents?.length ?? 0;
   } catch {
     return 0;
   }
