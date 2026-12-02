@@ -149,11 +149,15 @@ export function Discover() {
         <Show when={filtered().length > 0}>
           <div
             style={{
+              flex: 1,
+              minWidth: 0,
+              overflowY: "auto",
               display: "grid",
               gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
               gap: "20px",
               justifyContent: "center",
-              maxWidth: "100%",
+              alignContent: "start",
+              paddingBottom: "40px",
             }}
           >
             <For each={filtered()}>
@@ -170,7 +174,7 @@ export function Discover() {
                     transition: "transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease",
                     boxShadow: "0 4px 14px #0005",
                     height: "100%",
-                    minHeight: "340px",
+                    minHeight: "280px",
                   }}
                   onMouseEnter={(e) => {
                     const el = e.currentTarget as HTMLDivElement;
