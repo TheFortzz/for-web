@@ -6,7 +6,7 @@ import { type Game, listGames, getThefortzMemberCount } from "../fortz/api";
 
 /**
  * THEFORTZ — Discover: published games (Appwrite) in a polished, centered grid.
- * Clicking a game opens a join box with real member count; joining enters the thefortz server.
+ * Clicking a game opens a join box with real member count; joining creates/enters that game's server.
  */
 export function Discover() {
   const navigate = useNavigate();
@@ -34,9 +34,10 @@ export function Discover() {
     );
   });
 
-  const join = () => {
+  const join = (game: Game) => {
     setSelected(undefined);
-    navigate("/server/thefortz/channel/global");
+    // Navigate to the game's server (create if needed via Appwrite)
+    navigate(`/server/${game.id}/channel/global`);
   };
 
   return (
@@ -158,6 +159,7 @@ export function Discover() {
             style={{
               flex: 1,
               minWidth: 0,
+              minHeight: 0,
               overflowY: "auto",
               display: "grid",
               gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
@@ -334,7 +336,7 @@ export function Discover() {
                 <div style={{ fontSize: "22px", fontWeight: 800, color: "var(--md-sys-color-on-surface, #e6e6f0)", marginBottom: "4px" }}>
                   {game().title}
                 </div>
-                <div style={{ fontSize: "14px", color: "var(--md-sys-color-on-surface-variant, #9a9ab0)", marginBottom: "12px" }}>
+                <div style={{ fontSize: "14px", color: "var(--md-sys-color-on-surface-variant, #9a9ab0"), marginBottom: "12px" }}>
                   by {game().creator || "unknown"}
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px", paddingBottom: "16px", borderBottom: "1px solid #1e1b30" }}>
@@ -349,7 +351,7 @@ export function Discover() {
                   </span>
                 </div>
                 <button
-                  onClick={join}
+                  onClick={() => join(game())}
                   style={{
                     width: "100%",
                     padding: "14px 18px",

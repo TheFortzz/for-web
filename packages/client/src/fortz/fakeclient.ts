@@ -233,17 +233,19 @@ class FakeChannel {
 }
 
 class FakeServer {
-  id = "thefortz";
-  name = "thefortz";
+  id: string;
+  name: string;
   iconURL: string | undefined;
   channels: FakeChannel[] = [];
   orderedRoles: unknown[] = [];
   unread = false;
   member: FakeMember;
   private client: FakeClient;
-  constructor(client: FakeClient) {
+  constructor(client: FakeClient, serverId: string) {
     this.client = client;
-    this.iconURL = "/titleicon.png";
+    this.id = serverId;
+    this.name = serverId === "thefortz" ? "thefortz" : serverId;
+    this.iconURL = serverId === "thefortz" ? "/titleicon.png" : undefined;
     this.member = new FakeMember(this);
     this.channels = CHANNELS.map((c) => {
       const ch = new FakeChannel(client, c.id, c.name);
@@ -319,9 +321,6 @@ export class FakeClient {
     (window as unknown as { __fortzDebug?: unknown }).__fortzDebug = {
       stage: "client-constructed",
     };
-    const server = new FakeServer(this);
-    this.servers.set(server.id, server);
-    server.channels.forEach((c) => this.channels.set(c.id, c));
     // default thefortz user (id must be a valid ULID for decodeTime)
     this.setUser(
       "01ARZ3NDEKTSV4RRFFQ69G5FAV",
@@ -336,6 +335,17 @@ export class FakeClient {
     } catch {
       /* noop */
     }
+  }
+
+  /** Get or create a server for a given ID (game ID). */
+  getOrCreateServer(serverId: string): FakeServer {
+    let server = this.servers.get(serverId);
+    if (!server) {
+      server = new FakeServer(this, serverId);
+      this.servers.set(serverId, server);
+      server.channels.forEach((c) => this.channels.set(c.id, c));
+    }
+    return server;
   }
 
   private handleAuth = (event: MessageEvent) => {
